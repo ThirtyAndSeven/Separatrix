@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Id": "org.kde.separatrix",
+        "Name": "Separatrix",
+        "Description": "Procedural geometric pattern wallpaper for KDE Plasma 6. Features multiple pattern types with customizable colors, animation, and an OLED true-black mode.",
+        "Icon": "preferences-desktop-wallpaper",
+        "EnabledByDefault": true,
+        "ServiceTypes": ["Plasma/Wallpaper"],
+        "Version": "0.1.0",
+        "License": "MIT",
+        "Authors": [
+            {
+                "Name": "Separatrix Contributors"
+            }
+        ]
+    },
+    "X-Plasma-API": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-Provides": ["org.kde.plasma.wallpaper"]
+}
