@@ -2,15 +2,25 @@ import QtQuick
 import QtQuick.Shapes
 import "../../code/patterns.js" as Patterns
 
-PatternBase {
+Item {
     id: patternRoot
 
-    // Pool of ShapePaths - one per color (max 4 colors)
+    // Set by the loader in main.qml
+    property var root: null
+
+    // Pattern configuration (bound to root when available)
+    property var colors: root ? root.colors() : ["#1d1b4b", "#7a3cff", "#ff3d81", "#ffc53d"]
+    property int cellSize: root ? (root.effectiveCellSize || root.cellSize || 60) : 60
+    property int lineWidth: root ? (root.lineWidth || 2) : 2
+    property int angle: root ? (root.angle || 45) : 45
+    property int density: root ? (root.density || 5) : 5
+    property int seed: root ? (root.seed || 1) : 1
+
+    // Pool of ShapePaths - one per color (max 4 colors) for fills
     Shape {
         id: shape
         anchors.fill: parent
         asynchronous: true
-        vendorExtensionsEnabled: false
 
         ShapePath {
             id: path0
@@ -112,6 +122,11 @@ PatternBase {
         strokeSvg3.path = strokePaths[3]
     }
 
+    // Override in subclasses
     function rebuild() {}
     function updateFrame(time) {}
+
+    onWidthChanged: rebuild()
+    onHeightChanged: rebuild()
+    Component.onCompleted: rebuild()
 }

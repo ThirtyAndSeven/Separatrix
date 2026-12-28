@@ -84,5 +84,19 @@
       <label>Pause animation on battery</label>
       <default>true</default>
     </entry>
+    <entry name="pauseWhenCovered" type="Bool">
+      <label>Pause when covered by windows</label>
+      <default>true</default>
+    </entry>
+    <entry name="performanceMode" type="Bool">
+      <label>Performance mode (reduced FPS, larger cells)</label>
+      <default>false</default>
+    </entry>
+    <entry name="coverageThreshold" type="Int">
+      <label>Window coverage threshold percent</label>
+      <default>85</default>
+      <min>0</min>
+      <max>100</max>
+    </entry>
   </group>
 </kcfg>

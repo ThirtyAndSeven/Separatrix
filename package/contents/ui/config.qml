@@ -24,6 +24,9 @@ ColumnLayout {
     property int cfg_fps: wallpaper.configuration.fps
     property int cfg_seed: wallpaper.configuration.seed
     property bool cfg_pauseOnBattery: wallpaper.configuration.pauseOnBattery
+    property bool cfg_pauseWhenCovered: wallpaper.configuration.pauseWhenCovered
+    property bool cfg_performanceMode: wallpaper.configuration.performanceMode
+    property int cfg_coverageThreshold: wallpaper.configuration.coverageThreshold
 
     signal configurationChanged
 
@@ -44,6 +47,9 @@ ColumnLayout {
         wallpaper.configuration.fps = fpsSlider.value
         wallpaper.configuration.seed = seedField.value
         wallpaper.configuration.pauseOnBattery = pauseBatteryCheck.checked
+        wallpaper.configuration.pauseWhenCovered = pauseCoveredCheck.checked
+        wallpaper.configuration.performanceMode = performanceModeCheck.checked
+        wallpaper.configuration.coverageThreshold = coverageSlider.value
         wallpaper.configurationChanged()
     }
 
@@ -289,6 +295,43 @@ ColumnLayout {
             text: "Pause animation on battery power"
             checked: cfg_pauseOnBattery
             onToggled: saveConfig()
+        }
+
+        Item { Kirigami.FormData.isSection: true }
+
+        Label {
+            Kirigami.FormData.isSection: true
+            text: "Performance"
+        }
+
+        CheckBox {
+            id: performanceModeCheck
+            Kirigami.FormData.label: "Performance mode"
+            text: "Reduce FPS and increase cell size for lower CPU usage"
+            checked: cfg_performanceMode
+            onToggled: saveConfig()
+        }
+
+        CheckBox {
+            id: pauseCoveredCheck
+            Kirigami.FormData.label: "Window coverage"
+            text: "Pause animation when covered by windows"
+            checked: cfg_pauseWhenCovered
+            onToggled: saveConfig()
+        }
+
+        RowLayout {
+            Kirigami.FormData.label: "Coverage threshold"
+            Layout.fillWidth: true
+            enabled: pauseCoveredCheck.checked
+            Slider {
+                id: coverageSlider
+                Layout.fillWidth: true
+                from: 0; to: 100; stepSize: 5
+                value: cfg_coverageThreshold
+                onMoved: saveConfig()
+            }
+            Label { text: coverageSlider.value + "%"; Layout.minimumWidth: 50 }
         }
     }
 

@@ -24,6 +24,13 @@ WallpaperItem {
     property int fps: wallpaper.configuration.fps || 30
     property int seed: wallpaper.configuration.seed || 1
     property bool pauseOnBattery: wallpaper.configuration.pauseOnBattery !== undefined ? wallpaper.configuration.pauseOnBattery : true
+    property bool pauseWhenCovered: wallpaper.configuration.pauseWhenCovered !== undefined ? wallpaper.configuration.pauseWhenCovered : true
+    property bool performanceMode: wallpaper.configuration.performanceMode || false
+    property int coverageThreshold: wallpaper.configuration.coverageThreshold || 85
+
+    // Effective values (adjusted by performance mode)
+    property int effectiveFps: performanceMode ? Math.max(5, Math.floor(fps / 2)) : fps
+    property int effectiveCellSize: performanceMode ? Math.ceil(cellSize * 1.5) : cellSize
 
     // Animation state
     property double animTime: 0.0
@@ -32,19 +39,43 @@ WallpaperItem {
     // Battery monitoring
     property bool onBattery: false
 
+    // Window coverage monitoring
+    property bool coveredByWindows: false
+
+    // Overall pause state
+    property bool shouldPause: {
+        if (!animated) return true
+        if (isPaused) return true
+        if (pauseOnBattery && onBattery) return true
+        if (pauseWhenCovered && coveredByWindows) return true
+        return false
+    }
+
     function colors() {
         return [color1, color2, color3, color4]
+    }
+
+    // Window coverage tracker
+    WindowTracker {
+        id: windowTracker
+        enabled: root.pauseWhenCovered
+        threshold: root.coverageThreshold
+        onCoverageChanged: {
+            root.coveredByWindows = covered
+        }
     }
 
     // Animation timer
     Timer {
         id: animTimer
-        interval: 1000 / root.fps
-        running: root.animated && !root.isPaused && (!root.pauseOnBattery || !root.onBattery)
+        interval: 1000 / root.effectiveFps
+        running: !root.shouldPause
         repeat: true
         onTriggered: {
             root.animTime += (interval / 1000.0) * root.animationSpeed
-            patternLoader.item.updateFrame(root.animTime)
+            if (patternLoader.item) {
+                patternLoader.item.updateFrame(root.animTime)
+            }
         }
     }
 
